@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "StockItem": {
+      "title": "StockItem",
+      "description": "Item no estoque da fábrica",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "ID numérico do item" },
+        "name": { "type": "string", "description": "Nome do material" },
+        "quantity": { "type": "number", "description": "Quantidade atual" },
+        "minQuantity": { "type": "number", "description": "Quantidade mínima de segurança" },
+        "supplier": { "type": "string", "description": "Fornecedor" },
+        "category": { "type": "string", "description": "Categoria do material" },
+        "unit": { "type": "string", "description": "Unidade de medida (kg, L, etc)" }
+      },
+      "required": ["name", "quantity", "minQuantity", "category"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Cliente da fábrica",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "ID do cliente" },
+        "name": { "type": "string", "description": "Razão Social" },
+        "fantasyName": { "type": "string", "description": "Nome Fantasia" },
+        "cnpj": { "type": "string", "description": "CNPJ" },
+        "address": { "type": "string", "description": "Endereço" },
+        "cep": { "type": "string", "description": "CEP" },
+        "city": { "type": "string", "description": "Cidade" },
+        "phone": { "type": "string", "description": "Telefone" },
+        "email": { "type": "string", "description": "Email" }
+      },
+      "required": ["name", "cnpj", "address", "phone"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Produto fabricado",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Código do produto" },
+        "name": { "type": "string", "description": "Nome do produto" },
+        "type": { "type": "string", "enum": ["Sacola", "Saco", "Envelope", "Bobina"] },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "micra": { "type": "number" },
+        "color": { "type": "string" },
+        "weightPerThousand": { "type": "number" },
+        "extrusion": { "type": "string" },
+        "cutting": { "type": "string" },
+        "materialMix": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "materialId": { "type": "number" },
+              "percentage": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "name", "type"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Pedido de venda",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "items": { "type": "array" },
+        "totalValue": { "type": "number" },
+        "totalWeight": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pendente", "Em Produção", "Pronto", "Expedição", "Entregue"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "items", "status", "date"]
+    },
+    "Label": {
+      "title": "Label",
+      "description": "Etiqueta de volume/lote (Matéria Prima ou Bobina)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "materialId": { "type": "string" },
+        "materialName": { "type": "string" },
+        "weight": { "type": "number" },
+        "unit": { "type": "string" },
+        "supplier": { "type": "string" },
+        "batchNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["Disponível", "Consumido"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "consumedAt": { "type": "string", "format": "date-time" },
+        "width": { "type": "number" },
+        "micra": { "type": "number" },
+        "color": { "type": "string" },
+        "type": { "type": "string", "enum": ["MateriaPrima", "Bobina"] },
+        "opId": { "type": "string" }
+      },
+      "required": ["id", "status", "createdAt"]
+    },
+    "FinanceItem": {
+      "title": "FinanceItem",
+      "description": "Lançamento financeiro",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "orderNumber": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "description": { "type": "string" },
+        "value": { "type": "number" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Pago", "Pendente"] },
+        "type": { "type": "string", "enum": ["Receber", "Pagar"] },
+        "category": { "type": "string" },
+        "proofName": { "type": "string" }
+      },
+      "required": ["description", "value", "dueDate", "status", "type"]
+    },
+    "ProductionOP": {
+      "title": "ProductionOP",
+      "description": "Ordem de Produção",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "number" },
+        "client": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "productType": { "type": "string" },
+        "quantity": { "type": "number" },
+        "finishedQuantity": { "type": "number" },
+        "targetWeight": { "type": "number" },
+        "extrusion": { "type": "string" },
+        "cutting": { "type": "string" },
+        "status": { "type": "string", "enum": ["Extrusão", "Impressão", "Corte/Solda", "Expedição", "Finalizado", "Entregue"] },
+        "photoUrl": { "type": "string" },
+        "history": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "status", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Usuário do sistema",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "uid": { "type": "string" }
+      },
+      "required": ["email", "role"]
+    },
+    "SystemLog": {
+      "title": "SystemLog",
+      "description": "Log de movimentações do sistema",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string", "description": "Tipo de ação (ex: Entrada de Pedido, Baixa de Item)" },
+        "details": { "type": "string", "description": "Detalhes da ação" },
+        "userEmail": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "category": { "type": "string", "enum": ["Pedido", "Produção", "Estoque", "Financeiro", "Cliente", "Produto"] }
+      },
+      "required": ["action", "details", "timestamp", "category"]
+    },
+    "DailyProduction": {
+      "title": "DailyProduction",
+      "description": "Registro de produção diária por área",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "area": { "type": "string", "enum": ["EXTRUSÃO", "FLEXOGRAFIA", "CORTE", "EXPEDIÇÃO"] },
+        "title": { "type": "string" },
+        "goalQuantity": { "type": "number" },
+        "currentQuantity": { "type": "number" },
+        "status": { "type": "string", "enum": ["Ativo", "Pausado", "Finalizado"] },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "estimatedEndTime": { "type": "string", "format": "date-time" },
+        "productionRate": { "type": "number", "description": "Unidades por segundo" },
+        "logs": {
+          "type": "array",
+          "items": {
+             "type": "object",
+             "properties": {
+               "timestamp": { "type": "string", "format": "date-time" },
+               "count": { "type": "number" }
+             }
+          }
+        }
+      },
+      "required": ["area", "title", "goalQuantity", "status", "startTime"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Orçamento para cliente",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "quoteNumber": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientCnpj": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "items": { "type": "array" },
+        "totalValue": { "type": "number" },
+        "deliveryTime": { "type": "string" },
+        "paymentTerms": { "type": "string" },
+        "signalAmount": { "type": "string" },
+        "validity": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pendente", "Aprovado", "Recusado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quoteNumber", "clientId", "clientName", "items", "status", "createdAt"]
+    },
+    "DeliveryNote": {
+      "title": "DeliveryNote",
+      "description": "Registro histórico de uma entrega parcial ou total",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "totalValue": { "type": "number" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "productName": { "type": "string" },
+              "quantity": { "type": "number" },
+              "unitPrice": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["orderId", "clientName", "date", "totalValue", "items"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Compromissos e tarefas agendadas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pendente", "Concluído"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "date", "status"]
+    }
+  },
+  "firestore": {
+    "/stock/{itemId}": { "schema": "StockItem", "description": "Itens de estoque" },
+    "/clients/{clientId}": { "schema": "Client", "description": "Clientes" },
+    "/products/{productId}": { "schema": "Product", "description": "Produtos" },
+    "/labels/{labelId}": { "schema": "Label", "description": "Etiquetas de lote" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Pedidos" },
+    "/finance/{financeId}": { "schema": "FinanceItem", "description": "Financeiro" },
+    "/production/{opId}": { "schema": "ProductionOP", "description": "Ordens de produção" },
+    "/users/{userId}": { "schema": "User", "description": "Usuários e permissões" },
+    "/system_logs/{logId}": { "schema": "SystemLog", "description": "Logs de auditoria e movimentação" },
+    "/daily_production/{id}": { "schema": "DailyProduction", "description": "Registros de produção diária" },
+    "/quotes/{quoteId}": { "schema": "Quote", "description": "Orçamentos" },
+    "/delivery_notes/{id}": { "schema": "DeliveryNote", "description": "Histórico de entregas" },
+    "/calendar_events/{id}": { "schema": "CalendarEvent", "description": "Eventos e tarefas do calendário" }
+  }
+}
